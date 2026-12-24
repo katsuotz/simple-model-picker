@@ -7,7 +7,7 @@ Type `/model` in [Oh My Pi](https://github.com/can1357/oh-my-pi) to choose a mod
 Run these commands in OMP:
 
 ```text
-/marketplace add katsuotz/omp-model-picker
+/marketplace add katsuotz/simple-model-picker
 /marketplace install simple-model-picker@katsuotz
 ```
 
