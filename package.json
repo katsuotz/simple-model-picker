@@ -1,0 +1,8 @@
+{
+  "name": "simple-model-picker",
+  "version": "1.0.0",
+  "private": true,
+  "omp": {
+    "extensions": ["./model-picker.ts"]
+  }
+}

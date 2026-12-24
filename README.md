@@ -1,10 +1,21 @@
-# OMP Model Picker
+# Simple Model Picker
 
 Type `/model` in [Oh My Pi](https://github.com/can1357/oh-my-pi) to choose a model and reasoning effort from a numbered, Codex-style menu. The picker lists models available to your session and marks the current selection.
 
-## Install
+## Install from the OMP marketplace
 
-Copy [model-picker.ts](./model-picker.ts) into `~/.omp/agent/extensions/` for your default profile, or `.omp/extensions/` in the directory where you launch OMP for a single project. Create the directory if needed, then run `/reload` or restart OMP.
+Run these commands in OMP:
+
+```text
+/marketplace add katsuotz/omp-model-picker
+/marketplace install simple-model-picker@katsuotz
+```
+
+Restart OMP, then type `/model`. If you previously installed the extension manually, move that copy out of your `extensions/` directory before restarting so OMP loads the picker only once.
+
+### Manual installation
+
+Alternatively, copy [model-picker.ts](./model-picker.ts) into `~/.omp/agent/extensions/` for your default profile, or `.omp/extensions/` in the directory where you launch OMP for a single project. Create the directory if needed, then run `/reload` or restart OMP.
 
 To try it for one session instead, run this from the repository root:
 
