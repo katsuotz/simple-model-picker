@@ -28,10 +28,11 @@ Tested with OMP 19.8.14. No separate dependency installation is needed.
 ## Choose a model
 
 1. Enter `/model` or `/pick`.
-2. Press a number to select a row on the current page, or use **↑ / ↓** and **Enter**. Use **← / →** to change pages.
-3. If the model offers adjustable reasoning effort, choose a level. Otherwise, the model switches immediately.
+2. Each row shows the model and provider. Type to filter by name, ID, or provider. Press **/** first for a search starting with a number. **Backspace** edits the query and **Esc** clears it.
+3. Use **↑ / ↓** and **Enter** to select a result, or **← / →** to change pages. Outside search, press a number to select a row on the current page.
+4. If the model offers adjustable reasoning effort, choose a level. Otherwise, the model switches immediately.
 
-**Esc** returns from the effort menu to the model list. Press **Esc** in the model list to cancel without changing the session.
+**Esc** returns from the effort menu to the same results. Press **Esc** with search closed to cancel without changing the session.
 
 ## Built-in commands
 
