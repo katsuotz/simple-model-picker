@@ -128,7 +128,9 @@ export default function (pi: ExtensionAPI) {
 				}
 			}
 			const order = [...codex.keys()];
-			const models = ctx.models.list().filter(model => loggedIn.has(model.provider)).map(model => {
+			const models = ctx.models.list().filter(model =>
+				loggedIn.has(model.provider) || ctx.modelRegistry.hasCommandBackedApiKey(model.provider)
+			).map(model => {
 				const id = model.provider === "openai-codex" ? model.id : "";
 				const rank = codex.has(id) ? order.indexOf(id) : order.length;
 				const context = model.contextWindow ? `${model.contextWindow.toLocaleString()} tokens` : "";

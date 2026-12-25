@@ -21,7 +21,7 @@ const accounts = [
 	{ provider: "imported", credential: { type: "api_key" } },
 ];
 
-async function pick(models, screens, saved = accounts) {
+async function pick(models, screens, saved = accounts, commandProvider) {
 	let handler, selected, effort, warning;
 	picker({
 		on() {},
@@ -53,16 +53,30 @@ async function pick(models, screens, saved = accounts) {
 	};
 	await handler("", {
 		hasUI: true, ui, models: { list: () => models, current: () => undefined },
-		modelRegistry: { authStorage: {
-			credentials: { poll: async () => {}, list: () => saved },
-			keys: { keyless: provider => provider === "local" },
-		} },
+		modelRegistry: {
+			hasCommandBackedApiKey: provider => provider === commandProvider,
+			authStorage: {
+				credentials: { poll: async () => {}, list: () => saved },
+				keys: { keyless: provider => provider === "local" },
+			},
+		},
 	});
 	expect(screens).toHaveLength(0);
 	return { selected, effort, warning };
 }
 
-test("identical names show their provider and only logins can be selected", async () => {
+test("a command-backed API key makes a model searchable without a stored login", async () => {
+	const qwen = { provider: "strata-funnel", name: "Qwen4 35B", id: "Qwen4-35B-A3B-IQ3_S" };
+	const result = await pick([alpha, qwen], [({ view, press }) => {
+		expect(view()).not.toContain("alpha");
+		press(..."qwen");
+		expect(view()).toMatch(/Qwen4 35B +strata-funnel/);
+		press("enter");
+	}], [], qwen.provider);
+	expect(result.selected).toBe(qwen);
+});
+
+test("identical names show their provider and unrelated credential sources stay hidden", async () => {
 	const others = ["local", "env", "imported"].map(provider => ({ ...alpha, provider }));
 	const result = await pick([alpha, ...others, beta], [({ view, press }) => {
 		const menu = view(32);
