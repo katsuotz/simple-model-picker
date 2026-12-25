@@ -84,8 +84,16 @@ export default function (pi: ExtensionAPI) {
 		description: "Select model and reasoning effort",
 		async handler(_args, ctx) {
 			if (!ctx.hasUI) return ctx.ui.notify("/pick requires an interactive terminal.", "error");
+			const { credentials, keys } = ctx.modelRegistry.authStorage;
+			await credentials.poll();
+			const loggedIn = new Set<string>();
+			for (const { provider, credential } of credentials.list()) {
+				if (credential.type === "oauth" || (credential.source === "login" && !keys.keyless(provider))) {
+					loggedIn.add(provider);
+				}
+			}
 			const order = [...codex.keys()];
-			const models = ctx.models.list().map(model => {
+			const models = ctx.models.list().filter(model => loggedIn.has(model.provider)).map(model => {
 				const id = model.provider === "openai-codex" ? model.id : "";
 				const rank = codex.has(id) ? order.indexOf(id) : order.length;
 				const context = model.contextWindow ? ` · ${model.contextWindow.toLocaleString()} tokens` : "";

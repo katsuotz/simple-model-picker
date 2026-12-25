@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "simple-model-picker",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Choose a model and reasoning effort with a numbered, Codex-style /model menu.",
       "source": "./"
     }
