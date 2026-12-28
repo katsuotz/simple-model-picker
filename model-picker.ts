@@ -110,6 +110,22 @@ function choose(
 	});
 }
 
+type Provider = { auth?: string; models?: { id: string }[] };
+
+async function configuredProviders(ctx: ExtensionCommandContext): Promise<Record<string, Provider>> {
+	if (ctx.modelRegistry.mirrorInputs().ignoreLocalModelConfig) return {};
+	const file = Bun.file(ctx.modelRegistry.modelsConfigPath());
+	try {
+		const config = Bun.YAML.parse(await file.text()) as { providers?: Record<string, Provider> } | null;
+		return config?.providers ?? {};
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+			ctx.ui.notify("Cannot read models.yml. Check the file to show models with auth: none.", "warning");
+		}
+		return {};
+	}
+}
+
 export default function (pi: ExtensionAPI) {
 	pi.on("session_start", (_event, ctx) => {
 		ctx.ui.composer?.setSubmitTransform(text => text.trim() === "/model" ? "/pick" : text);
@@ -127,10 +143,15 @@ export default function (pi: ExtensionAPI) {
 					loggedIn.add(provider);
 				}
 			}
+			const providers = await configuredProviders(ctx);
 			const order = [...codex.keys()];
-			const models = ctx.models.list().filter(model =>
-				loggedIn.has(model.provider) || ctx.modelRegistry.hasCommandBackedApiKey(model.provider)
-			).map(model => {
+			const models = ctx.models.list().filter(({ provider, id }) => {
+				const config = providers[provider];
+				if (config?.auth === "none") {
+					return Array.isArray(config.models) && config.models.some(model => model?.id === id);
+				}
+				return loggedIn.has(provider) || ctx.modelRegistry.hasCommandBackedApiKey(provider);
+			}).map(model => {
 				const id = model.provider === "openai-codex" ? model.id : "";
 				const rank = codex.has(id) ? order.indexOf(id) : order.length;
 				const context = model.contextWindow ? `${model.contextWindow.toLocaleString()} tokens` : "";

@@ -1,6 +1,6 @@
 # Simple Model Picker
 
-Type `/model` in [Oh My Pi](https://github.com/can1357/oh-my-pi) to choose a model and reasoning effort from a numbered, Codex-style menu. The picker lists available models from providers signed in through `/login` and providers with a command-backed API key in `models.yml`. It marks the current selection.
+Type `/model` in [Oh My Pi](https://github.com/can1357/oh-my-pi) to choose a model and reasoning effort from a numbered, Codex-style menu. The picker lists available models from providers signed in through `/login` and providers with a command-backed API key in `models.yml`. For providers with `auth: none`, it shows only the model IDs you explicitly list under that provider’s `models` in `models.yml`. It marks the current selection.
 
 ## Install from the OMP marketplace
 

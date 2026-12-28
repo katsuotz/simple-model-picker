@@ -1,4 +1,7 @@
 import { expect, mock, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 // OMP supplies these TUI modules at runtime. Drive the picker with decoded keys and plain text.
 mock.module("@oh-my-pi/pi-tui/driver/input/keys", () => ({
@@ -21,7 +24,7 @@ const accounts = [
 	{ provider: "imported", credential: { type: "api_key" } },
 ];
 
-async function pick(models, screens, saved = accounts, commandProvider) {
+async function pick(models, screens, saved = accounts, commandProvider, configPath) {
 	let handler, selected, effort, warning;
 	picker({
 		on() {},
@@ -54,6 +57,8 @@ async function pick(models, screens, saved = accounts, commandProvider) {
 	await handler("", {
 		hasUI: true, ui, models: { list: () => models, current: () => undefined },
 		modelRegistry: {
+			mirrorInputs: () => ({ ignoreLocalModelConfig: !configPath }),
+			modelsConfigPath: () => configPath,
 			hasCommandBackedApiKey: provider => provider === commandProvider,
 			authStorage: {
 				credentials: { poll: async () => {}, list: () => saved },
@@ -74,6 +79,39 @@ test("a command-backed API key makes a model searchable without a stored login",
 		press("enter");
 	}], [], qwen.provider);
 	expect(result.selected).toBe(qwen);
+});
+
+test("only declared auth: none models join the signed-in and command-backed results", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "picker-"));
+	const path = join(dir, "models.yml");
+	const local = { provider: "strata", name: "Qwen local", id: "qwen4" };
+	const funnel = { ...local, provider: "strata-funnel", name: "Qwen Funnel" };
+	try {
+		await Bun.write(path, `providers:
+  strata:
+    auth: none
+    models: [{ id: qwen4 }]
+  beta:
+    auth: none
+  other:
+    auth: apiKey
+    models: [{ id: qwen4 }]
+`);
+		const result = await pick([
+			alpha, beta, local, funnel, { ...local, id: "auto", name: "Discovered" },
+			{ ...local, provider: "other" }, { ...local, provider: "unknown" },
+		], [({ view, press }) => {
+			expect(view()).toContain("alpha");
+			expect(view()).not.toMatch(/Discovered|beta|other|unknown/);
+			press(..."qwen");
+			expect(view()).toMatch(/Qwen local +strata /);
+			expect(view()).toMatch(/Qwen Funnel +strata-funnel/);
+			press("enter");
+		}], accounts, funnel.provider, path);
+		expect(result.selected).toBe(local);
+	} finally {
+		rmSync(dir, { recursive: true });
+	}
 });
 
 test("identical names show their provider and unrelated credential sources stay hidden", async () => {
